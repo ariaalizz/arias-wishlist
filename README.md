@@ -8,7 +8,8 @@ a small enhypen wishlist + binder collection for photocards, albums and merch. a
 - **pages functions** for the api. they run on workers, so there are no cold starts and nothing goes to sleep on the free plan.
 - **d1** (cloudflare's sqlite) for items, binders, sessions and passkeys. free tier: 5gb, 5m reads/day.
 - **r2** for images. free tier: 10gb storage, and egress is always free, which is the part that matters for an image-heavy gallery. images go through a function with year-long immutable caching plus the edge cache, so most views never reach r2. (cloudinary's free tier is nice but credit-based; firebase storage now needs the paid plan. kv works but caps writes at 1k/day.)
-- **@imgly/background-removal** cuts photos out in the browser, so no paid api keys. the model (a few dozen mb) loads from imgly's cdn the first time you add a photo and is cached after that. heads up: it's agpl-3.0, which is fine for a personal site but worth knowing if you ever fork this into something commercial.
+- **card mode** (the default for photocards) finds the card's edges in your photo, straightens it if it was shot at an angle and rounds the corners, all with plain canvas math, so it's instant and needs no download. if it misses, drag the corner dots.
+- **@imgly/background-removal** is the "cutout" mode, for merch and albums. it cuts things out in the browser, so no paid api keys. the model (a few dozen mb) loads from imgly's cdn the first time you add a photo and is cached after that. heads up: it's agpl-3.0, which is fine for a personal site but worth knowing if you ever fork this into something commercial.
 
 no supabase, nothing that sleeps.
 
@@ -119,6 +120,7 @@ src/
   lib/api.ts        fetch wrapper, remote + demo backends, passkey calls
   lib/store.ts      signals for data, admin state, toasts
   lib/image.ts      bg removal, alpha trim, 2:3 crop, webp encode
+  lib/card.ts       finds a photocard's corners and flattens it
   components/       gallery, filters, binder view, scanner, modals
 ```
 

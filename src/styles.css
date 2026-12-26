@@ -943,3 +943,48 @@ input[type='range'] {
   object-fit: contain;
   padding: 10px;
 }
+
+.corner-editor {
+  position: relative;
+  width: 100%;
+  max-width: 300px;
+  max-height: 420px;
+  margin: 0 auto;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.corner-editor img {
+  width: 100%;
+  height: 100%;
+  border-radius: 4px;
+}
+
+.corner-editor svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.corner-editor polygon {
+  fill: rgba(255, 255, 255, 0.14);
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 6 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.corner-editor circle {
+  fill: rgba(255, 255, 255, 0.9);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  cursor: grab;
+}
+
+.pill:disabled {
+  opacity: 0.5;
+}
