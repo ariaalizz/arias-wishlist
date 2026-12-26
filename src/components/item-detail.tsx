@@ -1,0 +1,111 @@
+import { Fragment } from 'preact'
+import { useState } from 'preact/hooks'
+import { STATUSES, type Status } from '../../shared/constants'
+import { categoryLabel, statusLabel } from '../lib/labels'
+import { actions, admin, binders, items } from '../lib/store'
+import { close, open } from '../lib/ui'
+import { BinderSelect } from './binder-select'
+import { Modal } from './modal'
+import { Photo } from './photo'
+
+export function ItemDetail({ id }: { id: string }) {
+  const item = items.value.find((i) => i.id === id)
+  const [offerBinder, setOfferBinder] = useState(false)
+  const [binderId, setBinderId] = useState(binders.value[0]?.id ?? '')
+  if (!item) return null
+
+  const binder = binders.value.find((b) => b.id === item.binderId)
+  const wishlisted = item.section === 'wishlist'
+
+  async function setStatus(status: Status) {
+    await actions.updateItem(item!.id, { status })
+    setOfferBinder(status === 'collected')
+  }
+
+  async function moveToBinder() {
+    if (binderId) await actions.place(binderId, item!.id)
+    else await actions.updateItem(item!.id, { section: 'collection', status: 'collected' })
+    close()
+  }
+
+  async function remove() {
+    if (!confirm(`delete "${item!.name}"?`)) return
+    await actions.deleteItem(item!.id)
+    close()
+  }
+
+  const facts: [string, string | null][] = [
+    ['category', categoryLabel[item.category]],
+    ['member', item.member ?? 'group'],
+    ['era', item.era],
+    ['pc type', item.pcType],
+    ['status', statusLabel[item.status]],
+    ['binder', binder ? `${binder.name} · page ${Math.floor(item.slot! / binder.layout) + 1}` : null],
+    ['notes', item.notes],
+  ]
+
+  return (
+    <Modal title={item.name} onClose={close} wide>
+      <div class="detail">
+        <div class="frame">
+          <Photo src={item.image} alt={item.name} />
+        </div>
+        <div>
+          <dl class="facts">
+            {facts
+              .filter(([, v]) => v)
+              .map(([k, v]) => (
+                <Fragment key={k}>
+                  <dt>{k}</dt>
+                  <dd>{v}</dd>
+                </Fragment>
+              ))}
+          </dl>
+
+          {admin.value && wishlisted && (
+            <div class="pills" role="group" aria-label="status">
+              {STATUSES.map((s) => (
+                <button class="pill" aria-pressed={item.status === s} onClick={() => setStatus(s)}>
+                  {statusLabel[s]}
+                </button>
+              ))}
+            </div>
+          )}
+
+          {admin.value && (offerBinder || (!wishlisted && !item.binderId)) && (
+            <div class="callout">
+              <span>{wishlisted ? 'collected ✦ move it into your collection?' : 'put it in a binder?'}</span>
+              <BinderSelect value={binderId} onChange={setBinderId} none={wishlisted ? 'collection, no binder' : 'pick a binder'} />
+              <div class="row">
+                <button class="btn solid" onClick={moveToBinder} disabled={!wishlisted && !binderId}>
+                  move ✦
+                </button>
+                {wishlisted && (
+                  <button class="btn ghost" onClick={() => setOfferBinder(false)}>
+                    not now
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {admin.value && (
+            <div class="row" style={{ marginTop: '16px' }}>
+              <button class="btn" onClick={() => open({ type: 'form', item, section: item.section })}>
+                edit
+              </button>
+              {item.binderId && (
+                <button class="btn" onClick={() => actions.unplace(item.binderId!, item.id)}>
+                  take out of binder
+                </button>
+              )}
+              <button class="btn danger" onClick={remove}>
+                delete
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
+    </Modal>
+  )
+}
