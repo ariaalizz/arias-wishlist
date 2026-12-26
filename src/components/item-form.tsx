@@ -53,7 +53,7 @@ export function ItemForm({ item, section }: { item?: Item; section: Section }) {
   return (
     <Modal title={item ? 'edit item ✎' : section === 'wishlist' ? 'add to wishlist ✧' : 'add to collection ✦'} onClose={close} wide>
       <form class="form detail" onSubmit={save}>
-        <ImagePicker current={item?.image} cropByDefault={category === 'photocard'} onChange={(fn) => setExporter(() => fn)} />
+        <ImagePicker current={item?.image} mode={category === 'photocard' ? 'card' : 'cutout'} onChange={(fn) => setExporter(() => fn)} />
         <div class="form">
           <div class="pills" role="group" aria-label="category">
             {CATEGORIES.map((c) => (

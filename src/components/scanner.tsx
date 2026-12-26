@@ -45,7 +45,7 @@ export function Scanner({ binderId: initialBinder }: { binderId?: string }) {
   return (
     <Modal title="pc scanner ✦" onClose={close} wide>
       <div class="detail">
-        <ImagePicker key={round} cropByDefault onChange={(fn) => setExporter(() => fn)} />
+        <ImagePicker key={round} mode="card" onChange={(fn) => setExporter(() => fn)} />
         <div class="form">
           <div class="field">
             <span>member</span>
