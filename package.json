@@ -1,0 +1,31 @@
+{
+  "name": "arias-wishlist",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite build && wrangler pages dev dist",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p functions",
+    "db:migrate:local": "wrangler d1 migrations apply arias-wishlist --local",
+    "db:migrate": "wrangler d1 migrations apply arias-wishlist --remote",
+    "hash-password": "node scripts/hash-password.mjs"
+  },
+  "dependencies": {
+    "@fontsource/caveat": "^6.0.0",
+    "@fontsource/space-mono": "^6.0.0",
+    "@imgly/background-removal": "^1.7.0",
+    "@preact/signals": "^2.12.0",
+    "@simplewebauthn/browser": "^14.2.0",
+    "@simplewebauthn/server": "^14.2.1",
+    "idb-keyval": "^6.3.0",
+    "preact": "^11.3.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261223.1",
+    "@preact/preset-vite": "^2.10.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "wrangler": "^4.172.1"
+  }
+}

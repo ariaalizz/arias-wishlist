@@ -1,0 +1,14 @@
+name = "arias-wishlist"
+pages_build_output_dir = "dist"
+compatibility_date = "2025-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "arias-wishlist"
+database_id = "replace-with-your-d1-id"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "arias-wishlist-images"
