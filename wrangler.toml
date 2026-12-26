@@ -6,7 +6,7 @@ compatibility_flags = ["nodejs_compat"]
 [[d1_databases]]
 binding = "DB"
 database_name = "arias-wishlist"
-database_id = "replace-with-your-d1-id"
+database_id = "15ba4063-6ac3-476c-ab10-aaa791a88408"
 migrations_dir = "migrations"
 
 [[r2_buckets]]
