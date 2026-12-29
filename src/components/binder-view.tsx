@@ -1,7 +1,7 @@
-import { useState } from 'preact/hooks'
+import { useEffect, useState } from 'preact/hooks'
 import type { Item } from '../../shared/constants'
 import { actions, admin, binders, collection } from '../lib/store'
-import { open } from '../lib/ui'
+import { open, openBinderPage } from '../lib/ui'
 import { Bow, Sparkle } from './doodles'
 
 export function BinderView({ id }: { id: string }) {
@@ -9,6 +9,16 @@ export function BinderView({ id }: { id: string }) {
   const [page, setPage] = useState(0)
   const [flip, setFlip] = useState<'next' | 'prev' | ''>('')
   const [picked, setPicked] = useState<Item | null>(null)
+  const cards = collection.value.filter((i) => i.binderId === id)
+  const layout = binder?.layout ?? 1
+  const lastSlot = Math.max(-1, ...cards.map((c) => c.slot!))
+  const pages = Math.max(binder?.pages ?? 1, Math.ceil((lastSlot + 1) / layout), 1)
+  const current = Math.min(page, pages - 1)
+
+  useEffect(() => {
+    openBinderPage.value = { binderId: id, from: current * layout }
+    return () => (openBinderPage.value = null)
+  }, [id, current, layout])
 
   if (!binder) {
     return (
@@ -19,11 +29,7 @@ export function BinderView({ id }: { id: string }) {
     )
   }
 
-  const cards = collection.value.filter((i) => i.binderId === binder.id)
   const bySlot = new Map(cards.map((c) => [c.slot!, c]))
-  const lastSlot = Math.max(-1, ...cards.map((c) => c.slot!))
-  const pages = Math.max(binder.pages, Math.ceil((lastSlot + 1) / binder.layout), 1)
-  const current = Math.min(page, pages - 1)
   const pageEmpty = !cards.some((c) => Math.floor(c.slot! / binder.layout) === current)
 
   function turn(delta: number) {

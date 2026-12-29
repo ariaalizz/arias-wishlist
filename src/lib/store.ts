@@ -1,6 +1,7 @@
 import { computed, signal } from '@preact/signals'
 import type { Binder, Item } from '../../shared/constants'
 import { ApiError, auth, local, remote, type Backend } from './api'
+import { openBinderPage } from './ui'
 
 export const items = signal<Item[]>([])
 export const binders = signal<Binder[]>([])
@@ -68,15 +69,17 @@ async function write(fn: (b: Backend) => Promise<unknown>, done?: string) {
   }
 }
 
+const startFor = (binderId?: string | null) => (binderId && openBinderPage.value?.binderId === binderId ? openBinderPage.value.from : undefined)
+
 export const actions = {
   uploadImage: (blob: Blob) => backend.uploadImage(blob),
-  createItem: (input: Parameters<Backend['createItem']>[0]) => write((b) => b.createItem(input), 'saved ✦'),
+  createItem: (input: Parameters<Backend['createItem']>[0]) => write((b) => b.createItem(input, startFor(input.binderId)), 'saved ✦'),
   updateItem: (id: string, input: Parameters<Backend['updateItem']>[1]) => write((b) => b.updateItem(id, input), 'updated ✦'),
   deleteItem: (id: string) => write((b) => b.deleteItem(id), 'deleted'),
   createBinder: (input: Parameters<Backend['createBinder']>[0]) => write((b) => b.createBinder(input), 'binder made ✦'),
   updateBinder: (id: string, input: Parameters<Backend['updateBinder']>[1]) => write((b) => b.updateBinder(id, input)),
   deleteBinder: (id: string) => write((b) => b.deleteBinder(id), 'binder removed'),
-  place: (binderId: string, itemId: string, slot?: number) => write((b) => b.place(binderId, itemId, slot)),
+  place: (binderId: string, itemId: string, slot?: number) => write((b) => b.place(binderId, itemId, slot, startFor(binderId))),
   unplace: (binderId: string, itemId: string) => write((b) => b.unplace(binderId, itemId), 'taken out of the binder'),
   addPage: (binderId: string, after: number) => write((b) => b.addPage(binderId, after), 'page added ✦'),
   removePage: (binderId: string, page: number) => write((b) => b.removePage(binderId, page), 'page removed'),

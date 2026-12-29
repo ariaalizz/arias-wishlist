@@ -8,11 +8,11 @@ export const onRequestPost: Handler = async (ctx) => {
   const { env } = ctx
   const binderId = param(ctx, 'id')
   await assertBinder(env, binderId)
-  const body = await readJson<{ itemId?: unknown; slot?: unknown }>(ctx.request)
+  const body = await readJson<{ itemId?: unknown; slot?: unknown; from?: unknown }>(ctx.request)
   if (typeof body.itemId !== 'string') throw new HttpError(400, 'itemId is required')
 
   const item = await getItemRow(env, body.itemId)
-  const slot = body.slot === undefined || body.slot === null ? await firstFreeSlot(env, binderId) : Number(body.slot)
+  const slot = body.slot === undefined || body.slot === null ? await firstFreeSlot(env, binderId, body.from) : Number(body.slot)
   if (!Number.isInteger(slot) || slot < 0 || slot > MAX_SLOT) throw new HttpError(400, 'invalid slot')
 
   const occupant = await env.DB.prepare('select * from items where binder_id = ?1 and slot = ?2')

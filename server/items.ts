@@ -130,10 +130,14 @@ export async function getItemRow(env: Env, id: string) {
   return row
 }
 
-export async function firstFreeSlot(env: Env, binderId: string) {
+// the first empty pocket from `from` on, or right after the last card when no start is given
+export async function firstFreeSlot(env: Env, binderId: string, from?: unknown) {
   const { results } = await env.DB.prepare('select slot from items where binder_id = ?1 order by slot').bind(binderId).all<{ slot: number }>()
-  let slot = 0
+  const start = Number.isInteger(from) && (from as number) >= 0 && (from as number) <= 9 * 200 ? (from as number) : null
+  if (start === null) return results.length ? results[results.length - 1].slot + 1 : 0
+  let slot = start
   for (const row of results) {
+    if (row.slot < slot) continue
     if (row.slot !== slot) break
     slot++
   }
