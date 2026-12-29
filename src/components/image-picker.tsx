@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
-import { detectCard, warpCard, type Quad } from '../lib/card'
+import { detectCard, warpCard, type Quad, type Shape } from '../lib/card'
 import { cropToCard, encode, loadImage, panLimits, removeBackground, resize, trimTransparent, type Crop } from '../lib/image'
 
 export type ImageExport = () => Promise<Blob>
@@ -8,11 +8,12 @@ export type PickerMode = 'card' | 'cutout' | 'original'
 interface Props {
   current?: string | null
   mode?: PickerMode
+  shape?: Shape
   onChange: (exporter: ImageExport | null) => void
 }
 
 const MODES: { value: PickerMode; label: string; hint: string }[] = [
-  { value: 'card', label: 'card ✦', hint: 'finds the card edges and straightens it' },
+  { value: 'card', label: 'flatten ✦', hint: 'finds the edges and straightens it' },
   { value: 'cutout', label: 'cutout', hint: 'removes the background around the item' },
   { value: 'original', label: 'original', hint: 'keeps the photo as it is' },
 ]
@@ -62,7 +63,7 @@ function CornerEditor({ source, quad, onChange }: { source: HTMLCanvasElement; q
   )
 }
 
-export function ImagePicker({ current, mode: initialMode = 'card', onChange }: Props) {
+export function ImagePicker({ current, mode: initialMode = 'card', shape = 'card', onChange }: Props) {
   const [source, setSource] = useState<HTMLCanvasElement | null>(null)
   const [mode, setMode] = useState<PickerMode>(initialMode)
   const [quad, setQuad] = useState<Quad | null>(null)
@@ -77,6 +78,10 @@ export function ImagePicker({ current, mode: initialMode = 'card', onChange }: P
   const camera = useRef<HTMLInputElement>(null)
   const upload = useRef<HTMLInputElement>(null)
   const drag = useRef<{ x: number; y: number; start: Crop } | null>(null)
+
+  useEffect(() => {
+    if (!source) setMode(initialMode)
+  }, [initialMode])
 
   const plain = useMemo(() => (source ? trimTransparent(source) : null), [source])
   const free = mode === 'original' ? plain : cutout
@@ -121,13 +126,13 @@ export function ImagePicker({ current, mode: initialMode = 'card', onChange }: P
     if (!host.current) return
     if (!source || editing || busy) return host.current.replaceChildren()
     if (mode === 'card' && quad) {
-      host.current.replaceChildren(warpCard(source, quad, 450))
-      onChange(() => encode(warpCard(source, quad)))
+      host.current.replaceChildren(warpCard(source, quad, 450, shape))
+      onChange(() => encode(warpCard(source, quad, 900, shape)))
     } else if (free) {
       host.current.replaceChildren(crop ? cropToCard(free, frame, 300) : resize(free, 400))
       onChange(() => encode(crop ? cropToCard(free, frame) : resize(free)))
     }
-  }, [source, mode, quad, free, crop, frame, editing, busy])
+  }, [source, mode, quad, free, crop, frame, editing, busy, shape])
 
   function onPointerDown(e: PointerEvent) {
     if (mode === 'card' || !crop || !free) return
@@ -157,7 +162,7 @@ export function ImagePicker({ current, mode: initialMode = 'card', onChange }: P
       ) : (
         <div
           ref={stage}
-          class={`picker-stage${panning ? ' draggable' : ''}${mode === 'card' || (crop && free) ? '' : ' free'}`}
+          class={`picker-stage${panning ? ' draggable' : ''}${(mode === 'card' && shape === 'card') || (mode !== 'card' && crop && free) ? '' : ' free'}`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={() => (drag.current = null)}

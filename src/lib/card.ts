@@ -232,18 +232,23 @@ function homography(width: number, height: number, quad: Quad) {
   return [...h, 1]
 }
 
-export function isLandscape(quad: Quad) {
+export type Shape = 'card' | 'cover'
+
+// width / height of the quad, averaging opposite sides
+function quadAspect(quad: Quad) {
   const [tl, tr, br, bl] = quad
   const top = Math.hypot(tr.x - tl.x, tr.y - tl.y) + Math.hypot(br.x - bl.x, br.y - bl.y)
   const side = Math.hypot(bl.x - tl.x, bl.y - tl.y) + Math.hypot(br.x - tr.x, br.y - tr.y)
-  return top > side
+  return top / side
 }
 
-// flattens the card into a straight 2:3 rectangle and rounds its corners like a real photocard
-export function warpCard(source: HTMLCanvasElement, quad: Quad, long = 900) {
-  const landscape = isLandscape(quad)
-  const width = landscape ? long : (long * 2) / 3
-  const height = landscape ? (long * 2) / 3 : long
+// flattens the quad into a straight rectangle. photocards snap to 2:3 with rounded corners;
+// album covers keep whatever shape they were photographed as, since every version is different
+export function warpCard(source: HTMLCanvasElement, quad: Quad, long = 900, shape: Shape = 'card') {
+  const measured = quadAspect(quad)
+  const aspect = shape === 'cover' ? measured : measured > 1 ? 1.5 : 2 / 3
+  const width = Math.round(aspect >= 1 ? long : long * aspect)
+  const height = Math.round(aspect >= 1 ? long / aspect : long)
   const [h0, h1, h2, h3, h4, h5, h6, h7] = homography(width, height, quad)
 
   const src = source.getContext('2d', { willReadFrequently: true })!.getImageData(0, 0, source.width, source.height)
@@ -283,7 +288,7 @@ export function warpCard(source: HTMLCanvasElement, quad: Quad, long = 900) {
   card.height = height
   const ctx = card.getContext('2d')!
   ctx.beginPath()
-  ctx.roundRect(0, 0, width, height, Math.min(width, height) * CORNER_RADIUS)
+  ctx.roundRect(0, 0, width, height, Math.min(width, height) * (shape === 'cover' ? 0.012 : CORNER_RADIUS))
   ctx.clip()
   ctx.drawImage(flat, 0, 0)
   return card
