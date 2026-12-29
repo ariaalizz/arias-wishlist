@@ -14,13 +14,13 @@ export interface Data {
 export interface Backend {
   load(): Promise<Data>
   uploadImage(blob: Blob): Promise<string>
-  createItem(input: ItemInput): Promise<void>
+  createItem(input: ItemInput, from?: number): Promise<void>
   updateItem(id: string, input: ItemInput): Promise<void>
   deleteItem(id: string): Promise<void>
   createBinder(input: BinderInput): Promise<void>
   updateBinder(id: string, input: BinderInput): Promise<void>
   deleteBinder(id: string): Promise<void>
-  place(binderId: string, itemId: string, slot?: number): Promise<void>
+  place(binderId: string, itemId: string, slot?: number, from?: number): Promise<void>
   unplace(binderId: string, itemId: string): Promise<void>
   addPage(binderId: string, after: number): Promise<void>
   removePage(binderId: string, page: number): Promise<void>
@@ -54,13 +54,13 @@ async function request<T = unknown>(path: string, { method = 'GET', body, header
 export const remote: Backend = {
   load: () => request<Data>('/api/data'),
   uploadImage: async (blob) => (await request<{ url: string }>('/api/images', { method: 'POST', body: blob, headers: { 'content-type': blob.type } })).url,
-  createItem: (input) => request('/api/items', { method: 'POST', body: input }).then(() => {}),
+  createItem: (input, from) => request('/api/items', { method: 'POST', body: { ...input, from } }).then(() => {}),
   updateItem: (id, input) => request(`/api/items/${id}`, { method: 'PATCH', body: input }).then(() => {}),
   deleteItem: (id) => request(`/api/items/${id}`, { method: 'DELETE' }).then(() => {}),
   createBinder: (input) => request('/api/binders', { method: 'POST', body: input }).then(() => {}),
   updateBinder: (id, input) => request(`/api/binders/${id}`, { method: 'PATCH', body: input }).then(() => {}),
   deleteBinder: (id) => request(`/api/binders/${id}`, { method: 'DELETE' }).then(() => {}),
-  place: (binderId, itemId, slot) => request(`/api/binders/${binderId}/place`, { method: 'POST', body: { itemId, slot } }).then(() => {}),
+  place: (binderId, itemId, slot, from) => request(`/api/binders/${binderId}/place`, { method: 'POST', body: { itemId, slot, from } }).then(() => {}),
   unplace: (binderId, itemId) => request(`/api/binders/${binderId}/place`, { method: 'DELETE', body: { itemId } }).then(() => {}),
   addPage: (binderId, after) => request(`/api/binders/${binderId}/pages`, { method: 'POST', body: { page: after } }).then(() => {}),
   removePage: (binderId, page) => request(`/api/binders/${binderId}/pages`, { method: 'DELETE', body: { page } }).then(() => {}),
@@ -84,9 +84,10 @@ async function mutate(fn: (data: Data) => void) {
   await set(STORE_KEY, data)
 }
 
-function freeSlot(data: Data, binderId: string) {
-  const taken = new Set(data.items.filter((i) => i.binderId === binderId).map((i) => i.slot))
-  let slot = 0
+function freeSlot(data: Data, binderId: string, from?: number) {
+  const slots = data.items.filter((i) => i.binderId === binderId).map((i) => i.slot!)
+  const taken = new Set(slots)
+  let slot = from ?? Math.max(-1, ...slots) + 1
   while (taken.has(slot)) slot++
   return slot
 }
@@ -102,7 +103,7 @@ const blobToDataUrl = (blob: Blob) =>
 export const local: Backend = {
   load: readLocal,
   uploadImage: blobToDataUrl,
-  createItem: (input) =>
+  createItem: (input, from) =>
     mutate((data) => {
       const binderId = input.binderId ?? null
       data.items.unshift({
@@ -123,7 +124,7 @@ export const local: Backend = {
         ...(input.status ? { section: sectionFor(input.status) } : {}),
         ...(binderId ? { section: 'collection', status: 'collected' } : {}),
         binderId,
-        slot: binderId ? freeSlot(data, binderId) : null,
+        slot: binderId ? freeSlot(data, binderId, from) : null,
         id: crypto.randomUUID(),
         createdAt: Date.now(),
       })
@@ -145,11 +146,11 @@ export const local: Backend = {
       data.binders = data.binders.filter((b) => b.id !== id)
       for (const item of data.items) if (item.binderId === id) Object.assign(item, { binderId: null, slot: null })
     }),
-  place: (binderId, itemId, slot) =>
+  place: (binderId, itemId, slot, from) =>
     mutate((data) => {
       const item = data.items.find((i) => i.id === itemId)
       if (!item) return
-      const target = slot ?? freeSlot(data, binderId)
+      const target = slot ?? freeSlot(data, binderId, from)
       const occupant = data.items.find((i) => i.binderId === binderId && i.slot === target && i.id !== itemId)
       if (occupant) Object.assign(occupant, { binderId: item.binderId, slot: item.binderId ? item.slot : null })
       Object.assign(item, { binderId, slot: target, section: 'collection', status: 'collected' })

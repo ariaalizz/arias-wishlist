@@ -13,7 +13,7 @@ export const onRequestPost: Handler = async ({ request, env }) => {
       section: 'collection',
       status: 'collected',
       binder_id: body.binderId,
-      slot: await firstFreeSlot(env, body.binderId),
+      slot: await firstFreeSlot(env, body.binderId, body.from),
     })
   }
 

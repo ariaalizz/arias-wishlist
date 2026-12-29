@@ -10,6 +10,8 @@ export type ModalState =
   | { type: 'login' }
   | null
 
+export const openBinderPage = signal<{ binderId: string; from: number } | null>(null)
+
 export const modal = signal<ModalState>(null)
 export const open = (next: ModalState) => (modal.value = next)
 export const close = () => (modal.value = null)
