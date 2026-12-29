@@ -59,7 +59,7 @@ export function Filters({ value, onChange, withStatus }: Props) {
       </div>
       {withStatus && (
         <div class="pills" role="group" aria-label="status">
-          {STATUSES.map((s) => (
+          {STATUSES.filter((s) => s !== 'wishlist').map((s) => (
             <button class="pill" aria-pressed={value.status === s} onClick={() => set({ status: value.status === s ? null : s })}>
               {statusLabel[s]}
             </button>

@@ -1,6 +1,6 @@
 import { useState } from 'preact/hooks'
-import { CATEGORIES, MEMBERS, STATUSES, type Category, type Item, type Member, type Section, type Status } from '../../shared/constants'
-import { actions } from '../lib/store'
+import { CATEGORIES, MEMBERS, STATUSES, sectionFor, type Category, type Item, type Member, type Section, type Status } from '../../shared/constants'
+import { actions, binders } from '../lib/store'
 import { close } from '../lib/ui'
 import { ERAS, PC_TYPES, categoryLabel, statusLabel } from '../lib/labels'
 import { BinderSelect } from './binder-select'
@@ -19,8 +19,7 @@ export function ItemForm({ item, section }: { item?: Item; section: Section }) {
   const [exporter, setExporter] = useState<ImageExport | null>(null)
   const [saving, setSaving] = useState(false)
 
-  const inCollection = (item?.section ?? section) === 'collection'
-  const canBind = inCollection || status === 'collected'
+  const canBind = status === 'collected'
 
   async function save(e: Event) {
     e.preventDefault()
@@ -28,13 +27,13 @@ export function ItemForm({ item, section }: { item?: Item; section: Section }) {
     try {
       const image = exporter ? await actions.uploadImage(await exporter()) : (item?.image ?? null)
       const input = {
-        section: item?.section ?? section,
+        section: sectionFor(status),
         category,
         name,
         member: member || null,
         era: era || null,
         pcType: category === 'photocard' ? pcType || null : null,
-        status: inCollection ? 'collected' : status,
+        status,
         notes: notes || null,
         image,
       } as const
@@ -87,19 +86,16 @@ export function ItemForm({ item, section }: { item?: Item; section: Section }) {
               <input list="pc-types" maxLength={60} value={pcType} onInput={(e) => setPcType(e.currentTarget.value)} placeholder="pob, lucky draw…" />
             </label>
           )}
-          {!inCollection && (
-            <label class="field">
-              <span>status</span>
-              <select value={status} onChange={(e) => setStatus(e.currentTarget.value as Status)}>
-                {STATUSES.map((s) => (
-                  <option value={s}>{statusLabel[s]}</option>
-                ))}
-              </select>
-            </label>
-          )}
-          {canBind && (
-            <BinderSelect value={binderId} onChange={setBinderId} label={inCollection ? 'binder' : 'collected! move it into a binder?'} none={inCollection ? 'no binder (loose)' : 'not now'} />
-          )}
+          <label class="field">
+            <span>status</span>
+            <select value={status} onChange={(e) => setStatus(e.currentTarget.value as Status)}>
+              {STATUSES.map((s) => (
+                <option value={s}>{statusLabel[s]}</option>
+              ))}
+            </select>
+          </label>
+          {status !== 'wishlist' && section === 'wishlist' && !item && <p class="meta">this will go straight into your collection ✦</p>}
+          {canBind && binders.value.length > 0 && <BinderSelect value={binderId} onChange={setBinderId} label="binder" none="no binder (loose)" />}
           <label class="field">
             <span>notes</span>
             <textarea maxLength={500} value={notes} onInput={(e) => setNotes(e.currentTarget.value)} placeholder="price, seller, trade details…" />
@@ -116,7 +112,9 @@ export function ItemForm({ item, section }: { item?: Item; section: Section }) {
       </form>
       <datalist id="eras">
         {ERAS.map((e) => (
-          <option value={e} />
+          <option value={e.name}>
+            {e.track} · {e.year}
+          </option>
         ))}
       </datalist>
       <datalist id="pc-types">

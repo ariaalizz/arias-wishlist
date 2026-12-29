@@ -2,7 +2,7 @@ import { Fragment } from 'preact'
 import { useState } from 'preact/hooks'
 import { STATUSES, type Status } from '../../shared/constants'
 import { categoryLabel, statusLabel } from '../lib/labels'
-import { actions, admin, binders, items } from '../lib/store'
+import { actions, admin, binders, items, notify } from '../lib/store'
 import { close, open } from '../lib/ui'
 import { BinderSelect } from './binder-select'
 import { Modal } from './modal'
@@ -15,16 +15,17 @@ export function ItemDetail({ id }: { id: string }) {
   if (!item) return null
 
   const binder = binders.value.find((b) => b.id === item.binderId)
-  const wishlisted = item.section === 'wishlist'
+  const canBind = item.status === 'collected' && !item.binderId && binders.value.length > 0
 
   async function setStatus(status: Status) {
+    const wasWishlisted = item!.section === 'wishlist'
     await actions.updateItem(item!.id, { status })
     setOfferBinder(status === 'collected')
+    if (wasWishlisted && status !== 'wishlist') notify('moved to your collection ✦')
   }
 
   async function moveToBinder() {
-    if (binderId) await actions.place(binderId, item!.id)
-    else await actions.updateItem(item!.id, { section: 'collection', status: 'collected' })
+    await actions.place(binderId, item!.id)
     close()
   }
 
@@ -62,7 +63,7 @@ export function ItemDetail({ id }: { id: string }) {
               ))}
           </dl>
 
-          {admin.value && wishlisted && (
+          {admin.value && (
             <div class="pills" role="group" aria-label="status">
               {STATUSES.map((s) => (
                 <button class="pill" aria-pressed={item.status === s} onClick={() => setStatus(s)}>
@@ -72,15 +73,15 @@ export function ItemDetail({ id }: { id: string }) {
             </div>
           )}
 
-          {admin.value && (offerBinder || (!wishlisted && !item.binderId)) && (
+          {admin.value && canBind && (offerBinder || item.category === 'photocard') && (
             <div class="callout">
-              <span>{wishlisted ? 'collected ✦ move it into your collection?' : 'put it in a binder?'}</span>
-              <BinderSelect value={binderId} onChange={setBinderId} none={wishlisted ? 'collection, no binder' : 'pick a binder'} />
+              <span>{offerBinder ? 'collected ✦ put it in a binder?' : 'put it in a binder?'}</span>
+              <BinderSelect value={binderId} onChange={setBinderId} none="pick a binder" />
               <div class="row">
-                <button class="btn solid" onClick={moveToBinder} disabled={!wishlisted && !binderId}>
-                  move ✦
+                <button class="btn solid" onClick={moveToBinder} disabled={!binderId}>
+                  put it in ✦
                 </button>
-                {wishlisted && (
+                {offerBinder && (
                   <button class="btn ghost" onClick={() => setOfferBinder(false)}>
                     not now
                   </button>

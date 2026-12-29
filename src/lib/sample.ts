@@ -1,4 +1,4 @@
-import type { Binder, Category, Item, Member } from '../../shared/constants'
+import { sectionFor, type Binder, type Category, type Item, type Member } from '../../shared/constants'
 
 const tones: Record<Member | 'group', [string, string]> = {
   Jungwon: ['#cfe3ff', '#8fb4f0'],
@@ -64,6 +64,7 @@ export function sampleData(): { items: Item[]; binders: Binder[] } {
       binderId: null,
       slot: null,
       ...seed,
+      section: sectionFor(seed.status),
       id: `sample-${i}`,
       image: art(seed.category, seed.member, seed.era ?? seed.name),
       createdAt: now - i * 60_000,

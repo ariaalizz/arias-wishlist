@@ -84,7 +84,9 @@ export function Scanner({ binderId: initialBinder }: { binderId?: string }) {
       </div>
       <datalist id="scan-eras">
         {ERAS.map((e) => (
-          <option value={e} />
+          <option value={e.name}>
+            {e.track} · {e.year}
+          </option>
         ))}
       </datalist>
     </Modal>

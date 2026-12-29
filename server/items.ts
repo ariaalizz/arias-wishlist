@@ -1,4 +1,4 @@
-import { CATEGORIES, LAYOUTS, MEMBERS, SECTIONS, STATUSES, type Binder, type Item } from '../shared/constants'
+import { CATEGORIES, LAYOUTS, MEMBERS, SECTIONS, STATUSES, sectionFor, type Binder, type Item } from '../shared/constants'
 import { HttpError, type Env } from './http'
 
 export interface ItemRow {
@@ -89,7 +89,9 @@ export function parseItemInput(body: Record<string, unknown>, creating: boolean)
     notes: text(body.notes, 'notes', 500),
     image_key: imageKey(body.image),
   }
-  if (creating && (!fields.section || !fields.category)) throw new HttpError(400, 'section and category are required')
+  if (fields.status) fields.section = sectionFor(fields.status)
+  else if (fields.section) fields.status = fields.section === 'wishlist' ? 'wishlist' : 'collected'
+  if (creating && (!fields.section || !fields.category)) throw new HttpError(400, 'status and category are required')
   return Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined))
 }
 
