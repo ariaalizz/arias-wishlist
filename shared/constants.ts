@@ -18,6 +18,10 @@ export interface Item {
   member: Member | null
   era: string | null
   pcType: string | null
+  version: string | null
+  widthMm: number | null
+  heightMm: number | null
+  depthMm: number | null
   status: Status
   notes: string | null
   image: string | null

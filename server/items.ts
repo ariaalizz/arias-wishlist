@@ -9,6 +9,10 @@ export interface ItemRow {
   member: string | null
   era: string | null
   pc_type: string | null
+  version: string | null
+  width_mm: number | null
+  height_mm: number | null
+  depth_mm: number | null
   status: string
   notes: string | null
   image_key: string | null
@@ -35,6 +39,10 @@ export function toItem(row: ItemRow): Item {
     member: row.member as Item['member'],
     era: row.era,
     pcType: row.pc_type,
+    version: row.version,
+    widthMm: row.width_mm,
+    heightMm: row.height_mm,
+    depthMm: row.depth_mm,
     status: row.status as Item['status'],
     notes: row.notes,
     image: row.image_key ? `/api/images/${row.image_key}` : null,
@@ -68,6 +76,13 @@ function oneOf<T extends string | number>(value: unknown, field: string, options
   return value as T
 }
 
+function millimetres(value: unknown, field: string) {
+  if (value === undefined || value === null || value === '') return value === undefined ? undefined : null
+  const n = Number(value)
+  if (!Number.isInteger(n) || n < 1 || n > 600) throw new HttpError(400, `${field} must be a whole number of mm`)
+  return n
+}
+
 function imageKey(value: unknown) {
   if (value === undefined || value === null) return value
   if (typeof value !== 'string') throw new HttpError(400, 'invalid image')
@@ -85,6 +100,10 @@ export function parseItemInput(body: Record<string, unknown>, creating: boolean)
     member: oneOf(body.member, 'member', MEMBERS, true),
     era: text(body.era, 'era', 120),
     pc_type: text(body.pcType, 'pc type', 60),
+    version: text(body.version, 'version', 80),
+    width_mm: millimetres(body.widthMm, 'width'),
+    height_mm: millimetres(body.heightMm, 'height'),
+    depth_mm: millimetres(body.depthMm, 'thickness'),
     status: oneOf(body.status, 'status', STATUSES),
     notes: text(body.notes, 'notes', 500),
     image_key: imageKey(body.image),
