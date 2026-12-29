@@ -25,6 +25,7 @@ export interface BinderRow {
   id: string
   name: string
   layout: number
+  pages: number
   created_at: number
 }
 
@@ -53,7 +54,7 @@ export function toItem(row: ItemRow): Item {
 }
 
 export function toBinder(row: BinderRow): Binder {
-  return { id: row.id, name: row.name, layout: row.layout as Binder['layout'], createdAt: row.created_at }
+  return { id: row.id, name: row.name, layout: row.layout as Binder['layout'], pages: row.pages, createdAt: row.created_at }
 }
 
 function text(value: unknown, field: string, max: number, required = false) {
@@ -140,9 +141,14 @@ export async function firstFreeSlot(env: Env, binderId: string) {
 }
 
 export async function assertBinder(env: Env, id: string) {
-  const row = await env.DB.prepare('select id, layout from binders where id = ?1').bind(id).first<{ id: string; layout: number }>()
+  const row = await env.DB.prepare('select id, layout, pages from binders where id = ?1').bind(id).first<{ id: string; layout: number; pages: number }>()
   if (!row) throw new HttpError(404, 'binder not found')
   return row
+}
+
+// a card dropped past the last page (the scanner filling a full binder) grows the binder
+export function growPages(env: Env, binderId: string, slot: number) {
+  return env.DB.prepare('update binders set pages = max(pages, cast(?2 as integer) / layout + 1) where id = ?1').bind(binderId, slot)
 }
 
 export async function deleteImage(env: Env, key: string | null) {

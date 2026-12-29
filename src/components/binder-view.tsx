@@ -22,10 +22,9 @@ export function BinderView({ id }: { id: string }) {
   const cards = collection.value.filter((i) => i.binderId === binder.id)
   const bySlot = new Map(cards.map((c) => [c.slot!, c]))
   const lastSlot = Math.max(-1, ...cards.map((c) => c.slot!))
-  const used = Math.max(1, Math.ceil((lastSlot + 1) / binder.layout))
-  // once every pocket is taken, admins get a fresh page so there's somewhere for the next card
-  const pages = admin.value && cards.length >= used * binder.layout ? used + 1 : used
+  const pages = Math.max(binder.pages, Math.ceil((lastSlot + 1) / binder.layout), 1)
   const current = Math.min(page, pages - 1)
+  const pageEmpty = !cards.some((c) => Math.floor(c.slot! / binder.layout) === current)
 
   function turn(delta: number) {
     setFlip(delta > 0 ? 'next' : 'prev')
@@ -42,6 +41,18 @@ export function BinderView({ id }: { id: string }) {
     }
     if (card) setPicked(card)
     else open({ type: 'fill', binderId: binder!.id, slot })
+  }
+
+  async function addPage() {
+    await actions.addPage(binder!.id, current)
+    setFlip('next')
+    setPage(current + 1)
+  }
+
+  async function removePage() {
+    await actions.removePage(binder!.id, current)
+    setFlip('prev')
+    setPage(Math.max(0, current - 1))
   }
 
   const slots = Array.from({ length: binder.layout }, (_, i) => current * binder.layout + i)
@@ -112,6 +123,18 @@ export function BinderView({ id }: { id: string }) {
           →
         </button>
       </div>
+      {admin.value && (
+        <div class="pager">
+          <button class="btn ghost" onClick={addPage}>
+            + add page after this one
+          </button>
+          {pages > 1 && pageEmpty && (
+            <button class="btn ghost" onClick={removePage}>
+              remove this page
+            </button>
+          )}
+        </div>
+      )}
     </section>
   )
 }

@@ -68,8 +68,8 @@ export function sampleData(): { items: Item[]; binders: Binder[] } {
   const now = Date.now()
   return {
     binders: [
-      { id: 'b-hoon', name: 'Sunghoon POBs', layout: 4, createdAt: now - 2 },
-      { id: 'b-dark', name: 'Dark Blood Binder', layout: 9, createdAt: now - 1 },
+      { id: 'b-hoon', name: 'Sunghoon POBs', layout: 4, pages: 2, createdAt: now - 2 },
+      { id: 'b-dark', name: 'Dark Blood Binder', layout: 9, pages: 1, createdAt: now - 1 },
     ],
     items: seeds.map((seed, i) => ({
       notes: null,
