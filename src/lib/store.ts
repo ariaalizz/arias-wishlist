@@ -78,6 +78,8 @@ export const actions = {
   deleteBinder: (id: string) => write((b) => b.deleteBinder(id), 'binder removed'),
   place: (binderId: string, itemId: string, slot?: number) => write((b) => b.place(binderId, itemId, slot)),
   unplace: (binderId: string, itemId: string) => write((b) => b.unplace(binderId, itemId), 'taken out of the binder'),
+  addPage: (binderId: string, after: number) => write((b) => b.addPage(binderId, after), 'page added ✦'),
+  removePage: (binderId: string, page: number) => write((b) => b.removePage(binderId, page), 'page removed'),
 }
 
 export async function logout() {

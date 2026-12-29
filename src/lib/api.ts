@@ -22,6 +22,8 @@ export interface Backend {
   deleteBinder(id: string): Promise<void>
   place(binderId: string, itemId: string, slot?: number): Promise<void>
   unplace(binderId: string, itemId: string): Promise<void>
+  addPage(binderId: string, after: number): Promise<void>
+  removePage(binderId: string, page: number): Promise<void>
 }
 
 export class ApiError extends Error {
@@ -60,6 +62,8 @@ export const remote: Backend = {
   deleteBinder: (id) => request(`/api/binders/${id}`, { method: 'DELETE' }).then(() => {}),
   place: (binderId, itemId, slot) => request(`/api/binders/${binderId}/place`, { method: 'POST', body: { itemId, slot } }).then(() => {}),
   unplace: (binderId, itemId) => request(`/api/binders/${binderId}/place`, { method: 'DELETE', body: { itemId } }).then(() => {}),
+  addPage: (binderId, after) => request(`/api/binders/${binderId}/pages`, { method: 'POST', body: { page: after } }).then(() => {}),
+  removePage: (binderId, page) => request(`/api/binders/${binderId}/pages`, { method: 'DELETE', body: { page } }).then(() => {}),
 }
 
 // browser-only copy of the data for when there's no backend (plain `vite` dev or a static preview).
@@ -134,7 +138,7 @@ export const local: Backend = {
     }),
   deleteItem: (id) => mutate((data) => void (data.items = data.items.filter((i) => i.id !== id))),
   createBinder: (input) =>
-    mutate((data) => void data.binders.push({ name: 'new binder', layout: 9, ...input, id: crypto.randomUUID(), createdAt: Date.now() })),
+    mutate((data) => void data.binders.push({ name: 'new binder', layout: 9, ...input, pages: 1, id: crypto.randomUUID(), createdAt: Date.now() })),
   updateBinder: (id, input) => mutate((data) => void Object.assign(data.binders.find((b) => b.id === id) ?? {}, input)),
   deleteBinder: (id) =>
     mutate((data) => {
@@ -154,6 +158,23 @@ export const local: Backend = {
     mutate((data) => {
       const item = data.items.find((i) => i.id === itemId && i.binderId === binderId)
       if (item) Object.assign(item, { binderId: null, slot: null })
+    }),
+  addPage: (binderId, after) =>
+    mutate((data) => {
+      const binder = data.binders.find((b) => b.id === binderId)
+      if (!binder) return
+      for (const i of data.items) if (i.binderId === binderId && i.slot! >= (after + 1) * binder.layout) i.slot! += binder.layout
+      binder.pages++
+    }),
+  removePage: (binderId, page) =>
+    mutate((data) => {
+      const binder = data.binders.find((b) => b.id === binderId)
+      if (!binder || binder.pages <= 1) return
+      const start = page * binder.layout
+      const cards = data.items.filter((i) => i.binderId === binderId)
+      if (cards.some((i) => i.slot! >= start && i.slot! < start + binder.layout)) throw new Error('take the cards out of this page first')
+      for (const i of cards) if (i.slot! >= start + binder.layout) i.slot! -= binder.layout
+      binder.pages--
     }),
 }
 
