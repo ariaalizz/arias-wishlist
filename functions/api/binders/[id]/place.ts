@@ -1,5 +1,5 @@
 import { HttpError, json, param, readJson, type Handler } from '../../../../server/http'
-import { assertBinder, firstFreeSlot, getItemRow, type ItemRow } from '../../../../server/items'
+import { assertBinder, firstFreeSlot, getItemRow, growPages, type ItemRow } from '../../../../server/items'
 
 const MAX_SLOT = 9 * 200
 
@@ -41,6 +41,7 @@ export const onRequestPost: Handler = async (ctx) => {
     )
   }
 
+  statements.push(growPages(env, binderId, slot))
   await env.DB.batch(statements)
   return json({ ok: true })
 }

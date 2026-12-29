@@ -34,6 +34,7 @@ export interface Binder {
   id: string
   name: string
   layout: Layout
+  pages: number
   createdAt: number
 }
 
