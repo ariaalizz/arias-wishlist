@@ -29,7 +29,7 @@ function Modals() {
   const m = modal.value
   if (!m) return null
   if (m.type === 'detail') return <ItemDetail key={m.id} id={m.id} />
-  if (m.type === 'form') return <ItemForm item={m.item} section={m.section} />
+  if (m.type === 'form') return <ItemForm item={m.item} section={m.section} category={m.category} />
   if (m.type === 'scanner') return <Scanner binderId={m.binderId} />
   if (m.type === 'binder') return <BinderForm id={m.id} />
   if (m.type === 'fill') return <FillPocket binderId={m.binderId} slot={m.slot} />

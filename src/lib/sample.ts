@@ -12,7 +12,9 @@ const tones: Record<Member | 'group', [string, string]> = {
 
 // fake "cutouts" so the demo has color without shipping real photos
 function art(category: Category, member: Member | null, label: string) {
-  const [light, dark] = tones[member ?? 'group']
+  const palette = Object.values(tones)
+  const hash = [...label].reduce((h, c) => h + c.charCodeAt(0), 0)
+  const [light, dark] = category === 'album' ? palette[hash % palette.length] : tones[member ?? 'group']
   const initial = (member ?? label).slice(0, 1)
   const shapes = {
     photocard: `<rect x="6" y="6" width="188" height="288" rx="14" fill="${light}" stroke="${dark}" stroke-width="3"/>
@@ -31,7 +33,8 @@ function art(category: Category, member: Member | null, label: string) {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
-type Seed = Omit<Item, 'id' | 'image' | 'createdAt' | 'notes' | 'binderId' | 'slot'> & Partial<Pick<Item, 'notes' | 'binderId' | 'slot'>>
+type Seed = Omit<Item, 'id' | 'image' | 'createdAt' | 'notes' | 'binderId' | 'slot' | 'version' | 'widthMm' | 'heightMm' | 'depthMm'> &
+  Partial<Pick<Item, 'notes' | 'binderId' | 'slot' | 'version' | 'widthMm' | 'heightMm' | 'depthMm'>>
 
 const seeds: Seed[] = [
   { section: 'wishlist', category: 'photocard', name: 'Romance: Untold weverse pob', member: 'Sunghoon', era: 'Romance: Untold', pcType: 'pob', status: 'wishlist' },
@@ -48,7 +51,16 @@ const seeds: Seed[] = [
   { section: 'collection', category: 'photocard', name: 'Dark Blood album pc', member: 'Jake', era: 'Dark Blood', pcType: 'album pc', status: 'collected', binderId: 'b-dark', slot: 1 },
   { section: 'collection', category: 'photocard', name: 'Dark Blood album pc', member: 'Sunoo', era: 'Dark Blood', pcType: 'album pc', status: 'collected', binderId: 'b-dark', slot: 4 },
   { section: 'collection', category: 'photocard', name: 'Dimension: Dilemma album pc', member: 'Ni-ki', era: 'Dimension: Dilemma', pcType: 'album pc', status: 'collected' },
-  { section: 'collection', category: 'album', name: 'Romance: Untold (daydream ver.)', member: null, era: 'Romance: Untold', pcType: null, status: 'collected' },
+  { section: 'collection', category: 'album', name: 'Border: Day One', member: null, era: 'Border: Day One', pcType: null, status: 'collected', version: 'dusk ver.', widthMm: 182, heightMm: 254, depthMm: 22 },
+  { section: 'collection', category: 'album', name: 'Border: Carnival', member: null, era: 'Border: Carnival', pcType: null, status: 'collected', version: 'up ver.', widthMm: 182, heightMm: 254, depthMm: 24 },
+  { section: 'collection', category: 'album', name: 'Dimension: Dilemma', member: null, era: 'Dimension: Dilemma', pcType: null, status: 'collected', version: 'scylla ver.', widthMm: 190, heightMm: 250, depthMm: 26 },
+  { section: 'collection', category: 'album', name: 'Manifesto: Day 1', member: null, era: 'Manifesto: Day 1', pcType: null, status: 'collected', version: 'J ver.', widthMm: 200, heightMm: 270, depthMm: 20 },
+  { section: 'collection', category: 'album', name: 'Dark Blood', member: null, era: 'Dark Blood', pcType: null, status: 'collected', version: 'ENGENE ver.', widthMm: 130, heightMm: 185, depthMm: 14 },
+  { section: 'collection', category: 'album', name: 'Dark Blood', member: null, era: 'Dark Blood', pcType: null, status: 'collected', version: 'half ver.', widthMm: 190, heightMm: 255, depthMm: 22 },
+  { section: 'collection', category: 'album', name: 'Orange Blood', member: null, era: 'Orange Blood', pcType: null, status: 'collected', version: 'kalpa ver.', widthMm: 190, heightMm: 250, depthMm: 22 },
+  { section: 'collection', category: 'album', name: 'Romance: Untold', member: null, era: 'Romance: Untold', pcType: null, status: 'collected', version: 'daydream ver.', widthMm: 185, heightMm: 250, depthMm: 24 },
+  { section: 'collection', category: 'album', name: 'Desire: Unleash', member: null, era: 'Desire: Unleash', pcType: null, status: 'collected', version: 'Weverse Albums ver.', widthMm: 112, heightMm: 150, depthMm: 8 },
+  { section: 'collection', category: 'album', name: 'The Sin: Parallel World', member: null, era: 'The Sin: Parallel World', pcType: null, status: 'collected', version: 'night ver.', widthMm: 180, heightMm: 240, depthMm: 20 },
   { section: 'collection', category: 'merch', name: 'fate tour slogan', member: 'Jungwon', era: null, pcType: null, status: 'collected' },
 ]
 
@@ -61,6 +73,10 @@ export function sampleData(): { items: Item[]; binders: Binder[] } {
     ],
     items: seeds.map((seed, i) => ({
       notes: null,
+      version: null,
+      widthMm: null,
+      heightMm: null,
+      depthMm: null,
       binderId: null,
       slot: null,
       ...seed,

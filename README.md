@@ -126,6 +126,9 @@ src/
 
 ## small notes
 
+- marking something "on the way" or "collected" moves it into the collection. the wishlist only keeps what you still want.
+- collected albums live on the library shelf instead of the grid. each spine is sized from the album's real width, height and thickness (mm) and coloured from its cover. the size presets are rough, so measure with a ruler if you want the shelf exact.
+
 - members, eras and pc types are plain arrays in [shared/constants.ts](shared/constants.ts) and [src/lib/labels.ts](src/lib/labels.ts). add to them whenever.
 - binders store a card's position as one `slot` number, and the page is `slot / pockets per page`. switching a binder between 4 and 9 pockets just reflows the pages.
 - older iphones can't encode webp from a canvas and hand back a png instead. the server takes either and transparency survives both ways.

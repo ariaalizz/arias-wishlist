@@ -5,6 +5,9 @@ import { open } from '../lib/ui'
 import { emptyFilters, applyFilters, Filters } from './filters'
 import { Gallery } from './gallery'
 import { Sparkle } from './doodles'
+import { Shelf } from './shelf'
+
+const onShelf = (i: Item) => i.category === 'album' && i.status === 'collected'
 
 const openItem = (item: Item) => open({ type: 'detail', id: item.id })
 
@@ -38,7 +41,8 @@ export function WishlistView() {
 
 export function CollectionView() {
   const [filters, setFilters] = useState(emptyFilters)
-  const shown = applyFilters(collection.value, filters)
+  const shown = applyFilters(collection.value.filter((i) => !onShelf(i)), filters)
+  const albums = collection.value.filter(onShelf)
 
   return (
     <section class="view">
@@ -67,8 +71,21 @@ export function CollectionView() {
       {!binders.value.length && !admin.value && <p class="empty">no binders yet ✧</p>}
 
       <div class="section-title">
+        <h2>library</h2>
+        <small>
+          {albums.length} {albums.length === 1 ? 'album' : 'albums'}
+        </small>
+        {admin.value && (
+          <button class="btn ghost" style={{ marginLeft: 'auto' }} onClick={() => open({ type: 'form', section: 'collection', category: 'album' })}>
+            + add album
+          </button>
+        )}
+      </div>
+      {albums.length ? <Shelf albums={albums} /> : <p class="empty">the shelf is empty for now ✧</p>}
+
+      <div class="section-title">
         <h2>everything</h2>
-        <small>{collection.value.length} items</small>
+        <small>{collection.value.length - albums.length} items</small>
       </div>
       <Filters value={filters} onChange={setFilters} withStatus />
       {admin.value && (
@@ -88,7 +105,7 @@ export function CollectionView() {
         empty={
           <>
             <span class="big">an empty pocket ✧</span>
-            {collection.value.length ? 'try a different filter' : 'the collection starts here'}
+            {filters.category === 'album' ? 'collected albums live on the shelf above' : collection.value.length ? 'try a different filter' : 'the collection starts here'}
           </>
         }
       />
