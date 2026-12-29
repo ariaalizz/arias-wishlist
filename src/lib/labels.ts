@@ -9,16 +9,22 @@ export const categoryTabs: { value: Category | 'all'; label: string }[] = [
 ]
 export const statusLabel: Record<Status, string> = { wishlist: 'Wishlist', on_the_way: 'On the way', collected: 'Collected' }
 
+// korean releases in order, from the given-taken debut to the latest
 export const ERAS = [
-  'Border: Day One',
-  'Border: Carnival',
-  'Dimension: Dilemma',
-  'Dimension: Answer',
-  'Manifesto: Day 1',
-  'Dark Blood',
-  'Orange Blood',
-  'Romance: Untold',
-  'Desire: Unleash',
+  { name: 'Border: Day One', track: 'Given-Taken', year: 2020 },
+  { name: 'Border: Carnival', track: 'Drunk-Dazed', year: 2021 },
+  { name: 'Dimension: Dilemma', track: 'Tamed-Dashed', year: 2021 },
+  { name: 'Dimension: Answer', track: 'Blessed-Cursed', year: 2022 },
+  { name: 'Manifesto: Day 1', track: 'Future Perfect (Pass the MIC)', year: 2022 },
+  { name: 'Dark Blood', track: 'Bite Me', year: 2023 },
+  { name: 'Orange Blood', track: 'Sweet Venom', year: 2023 },
+  { name: 'Memorabilia', track: 'special album', year: 2024 },
+  { name: 'Romance: Untold', track: 'XO (Only If You Say Yes)', year: 2024 },
+  { name: 'Romance: Untold -Daydream-', track: 'No Doubt', year: 2024 },
+  { name: 'Desire: Unleash', track: 'Bad Desire (With or Without You)', year: 2025 },
+  { name: 'The Sin: Vanish', track: 'Knife', year: 2026 },
+  { name: 'The Sin: Bliss', track: 'Bloody Paradise', year: 2026 },
+  { name: 'The Sin: Parallel World', track: 'I Want You', year: 2026 },
 ]
 export const PC_TYPES = ['album pc', 'pob', 'lucky draw', 'weverse', 'broadcast', 'fansign', "season's greetings", 'membership', 'tour']
 
