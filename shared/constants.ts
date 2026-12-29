@@ -34,3 +34,7 @@ export interface Binder {
 }
 
 export const MAX_IMAGE_BYTES = 1_500_000
+
+// the status decides where an item lives: only things still wanted stay on the wishlist,
+// anything on the way or already here belongs to the collection
+export const sectionFor = (status: Status): Section => (status === 'wishlist' ? 'wishlist' : 'collection')

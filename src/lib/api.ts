@@ -1,6 +1,6 @@
 import { startAuthentication, startRegistration } from '@simplewebauthn/browser'
 import { get, set } from 'idb-keyval'
-import type { Binder, Item } from '../../shared/constants'
+import { sectionFor, type Binder, type Item } from '../../shared/constants'
 import { sampleData } from './sample'
 
 export type ItemInput = Partial<Omit<Item, 'id' | 'createdAt' | 'slot'>>
@@ -112,6 +112,7 @@ export const local: Backend = {
         notes: null,
         image: null,
         ...input,
+        ...(input.status ? { section: sectionFor(input.status) } : {}),
         ...(binderId ? { section: 'collection', status: 'collected' } : {}),
         binderId,
         slot: binderId ? freeSlot(data, binderId) : null,
@@ -124,7 +125,8 @@ export const local: Backend = {
       const item = data.items.find((i) => i.id === id)
       if (!item) return
       Object.assign(item, input)
-      if (input.section === 'wishlist') Object.assign(item, { binderId: null, slot: null })
+      if (input.status) item.section = sectionFor(input.status)
+      if (item.section === 'wishlist') Object.assign(item, { binderId: null, slot: null })
     }),
   deleteItem: (id) => mutate((data) => void (data.items = data.items.filter((i) => i.id !== id))),
   createBinder: (input) =>

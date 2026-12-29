@@ -14,7 +14,7 @@ export function WishlistView() {
 
   return (
     <section class="view">
-      <Filters value={filters} onChange={setFilters} withStatus />
+      <Filters value={filters} onChange={setFilters} />
       {admin.value && (
         <div class="row" style={{ marginBottom: '18px' }}>
           <button class="btn solid" onClick={() => open({ type: 'form', section: 'wishlist' })}>
@@ -25,7 +25,6 @@ export function WishlistView() {
       <Gallery
         items={shown}
         onOpen={openItem}
-        showStatus
         empty={
           <>
             <span class="big">nothing here yet ✧</span>
@@ -71,7 +70,7 @@ export function CollectionView() {
         <h2>everything</h2>
         <small>{collection.value.length} items</small>
       </div>
-      <Filters value={filters} onChange={setFilters} />
+      <Filters value={filters} onChange={setFilters} withStatus />
       {admin.value && (
         <div class="row" style={{ marginBottom: '18px' }}>
           <button class="btn solid" onClick={() => open({ type: 'scanner' })}>
@@ -85,6 +84,7 @@ export function CollectionView() {
       <Gallery
         items={shown}
         onOpen={openItem}
+        showStatus
         empty={
           <>
             <span class="big">an empty pocket ✧</span>
