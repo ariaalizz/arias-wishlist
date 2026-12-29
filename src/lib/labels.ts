@@ -28,4 +28,16 @@ export const ERAS = [
 ]
 export const PC_TYPES = ['album pc', 'pob', 'lucky draw', 'weverse', 'broadcast', 'fansign', "season's greetings", 'membership', 'tour']
 
+// rough typical sizes in mm (width, height, thickness). every release is a little different,
+// so these are a starting point: measure the real one with a ruler for a perfect shelf
+export const ALBUM_FORMATS: { label: string; size: [number, number, number] }[] = [
+  { label: 'photobook', size: [190, 260, 22] },
+  { label: 'ENGENE ver.', size: [130, 185, 14] },
+  { label: 'digipack', size: [142, 142, 12] },
+  { label: 'compact', size: [105, 150, 12] },
+  { label: 'jewel case', size: [142, 125, 10] },
+  { label: 'Weverse Albums', size: [112, 150, 8] },
+]
+export const VERSIONS = ['photobook ver.', 'ENGENE ver.', 'Weverse Albums ver.', 'digipack ver.', 'compact ver.', 'jewel ver.', 'POB ver.']
+
 export const metaLine = (item: Item) => [categoryLabel[item.category], item.member ?? 'group', item.era].filter(Boolean).join(' · ')

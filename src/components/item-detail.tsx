@@ -40,6 +40,8 @@ export function ItemDetail({ id }: { id: string }) {
     ['member', item.member ?? 'group'],
     ['era', item.era],
     ['pc type', item.pcType],
+    ['version', item.version],
+    ['size', item.widthMm && item.heightMm ? `${item.widthMm} × ${item.heightMm}${item.depthMm ? ` × ${item.depthMm}` : ''} mm` : null],
     ['status', statusLabel[item.status]],
     ['binder', binder ? `${binder.name} · page ${Math.floor(item.slot! / binder.layout) + 1}` : null],
     ['notes', item.notes],
@@ -48,7 +50,7 @@ export function ItemDetail({ id }: { id: string }) {
   return (
     <Modal title={item.name} onClose={close} wide>
       <div class="detail">
-        <div class="frame">
+        <div class="frame" style={item.category === 'album' && item.widthMm && item.heightMm ? { aspectRatio: `${item.widthMm} / ${item.heightMm}` } : undefined}>
           <Photo src={item.image} alt={item.name} />
         </div>
         <div>

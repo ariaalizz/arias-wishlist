@@ -1,9 +1,9 @@
 import { signal } from '@preact/signals'
-import type { Item, Section } from '../../shared/constants'
+import type { Category, Item, Section } from '../../shared/constants'
 
 export type ModalState =
   | { type: 'detail'; id: string }
-  | { type: 'form'; item?: Item; section: Section }
+  | { type: 'form'; item?: Item; section: Section; category?: Category }
   | { type: 'scanner'; binderId?: string }
   | { type: 'binder'; id?: string }
   | { type: 'fill'; binderId: string; slot: number }
